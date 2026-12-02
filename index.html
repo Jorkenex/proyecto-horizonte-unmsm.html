@@ -1,0 +1,525 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>proyecto de programacion</title>
+    
+</head>
+<body>
+    <header>
+        <h2> UNMSM Programacion 1</h2>
+        <p> Proyecto Calculo de linea de horizontes, area y prerimetro</p>
+
+    </header>
+
+    <div class="cajaflesible">
+    <div class="panelizquierdo">   
+         <div class="colorsecundario">   
+            <h3 id="titulodelformulario"> Registrar el edificio</h3>
+           <input type="hidden" id="editar" value="-1">
+           <div class="filadelforrmulario">
+            <div class="grupoformulario"><label>inicio xi </label><input type="number" id= "xinicial"></div>
+            <div class="grupoformulario"><label>fin xf</label><input type="number" id="xfinal"></div>
+     <div class="grupoformulario"><label>altura h</label><input type="number" id="haltura"></div>
+     <div class="grupodelboton">
+             <button onclick=" guardaredificio()" id="botonguardar">agregar</button>
+              <button class="secundario" onclick="cancelaredicion()" id="botoncancelar" style="display:none;">Cancelar</button>
+                 <button type="button" class="advertencia" onclick="cargarejemplo()">Cargar Ejemplo</button>
+                        <button type="button" class="vaciarpeligro" onclick="vaciartodo()">Vaciar Todo</button>
+                        </div>
+                        <div id="alerta" class="menmsaje"></div>
+           </div>
+           <div class="colorsecundario">
+            <h3>edificios regfistrados</h3>
+                <table id="tablaedificios">
+                    <thead>
+                        <tr><th>#</th><th>Xi</th><th>Xf</th><th>H</th><th>Acciones</th></tr>
+             </thead>
+                    <tbody>
+                        <tr><td colspan="5">no hay edificios agregados</td></tr>
+                    </tbody>
+                </table>
+             </div>
+        </div>
+        <div class="panelderecho">
+            <div class="colorsecundario">
+                <div class="resultadoscomoareayperimetro">
+                    <div class="cadaindividualderesultados">
+                        <span class="textodecajas">area total</span>
+                        <b id="valorarea">0</b>
+                    </div>
+                    <div class="cadaindividualderesultados">
+                        <span class="textodecajas">perimetro total</span>
+                        <b id="valorperimetro">0</b>
+                    </div>
+                </div>
+                <h3>1, edificios registrados</h3>
+                <canvas id="cedificios"></canvas>
+            </div>
+
+            <div class="colorsecundario">
+                <h3>2, contorno o linea de horizonte</h3>
+                <canvas id="corizonte"></canvas>
+            </div>
+
+            <div class="colorsecundario">
+                <h3>salida H(xi, xf, h)</h3>
+                <pre id="textosalida">no hay edificios</pre>
+            </div>
+        </div>
+    </div>
+    <style>
+    /* en este primer apartado de root (define como variables globales), colores para poder usarlo luego :)        */ /**/
+        :root{
+     --colorprincipal: #256eeb;
+     --fondo: #f8fafc;
+     --colorsecundario: #ffffff;
+     --paraletras: #1e293b;
+        --parabordes: #e2e8f0;
+        }
+        /*este sera el cuerpo, ahi lo que defino es la forma de la letra, el color del fondo, etc*/
+        body {a
+        font-family: 'Segoe UI','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--fondo);
+       color: var(--paraletras);
+        margin:0;
+        padding:20px;
+        }
+        /*lo mismo va para la cabeza, defino sus caracteristicas*/
+         header {
+         background-color: var(--colorprincipal);
+        color: white;
+        padding: 15px 20px;
+        margin-bottom:20px;
+        border-radius: 20px;    
+        }
+        /*el margen de la letra y su tama;ó*/
+        header h2{ margin: 0;
+             font-size:1.4rem;
+            }
+        header p { margin: 5px; 
+            font-size: 0.85rem; 
+        }
+        .cajaflesible {
+            display: flex;
+              flex-wrap:wrap;           
+        }
+        /*esto define cada panel de la estructura del html*/
+      .panelizquierdo{flex: 1
+        ; min-width: 320px;
+    }
+     .panelderecho{ flex:1.5;
+         min-width: 400px
+        }
+        .colorsecundario{
+            background-color: var(--colorsecundario);
+           padding: 18px;
+           border: 1px solid var(--parabordes);
+          box-shadow:  0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+                    }
+                    .ccolorsecundario h3{  font-size: 1.1rem;
+                        color: #1e3a8a;
+                        border-bottom: 1px solid var(--parabordes);
+}
+.filadelforrmulario{
+    display:flex;
+}
+/*aqui hacemos el grupo de lo que vendria hacer el formulario, su diseno, caracteristicas, su colocacion*/
+ .grupoformulario{ flex: 1;}
+ .grupoformulario label { display: block;
+     font-size: 0.8rem;
+      font-weight: bold;
+       margin-bottom: 3px; }
+ .grupoformulario input{ width: 90%; 
+    padding: 6px;
+     border: 1px solid var(--parabordes);
+      border-radius: 4px; }
+.grupodelboton { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+/*ahora el dise;o de cada boton*/
+        button {
+            padding: 7px 12px;
+           border: none;
+           border-radius: 4px;
+             font-size: 0.85rem;
+             font-weight: 600;
+            cursor: pointer;
+            background-color: var(--colorprincipal);
+            color: white;
+        }
+     button:hover { opacity: 0.9; }
+     button.secundario { background-color: #64748b;
+     }
+ button.vaciarpeligro { background-color: #ef4444; 
+}
+ button.advertencia { background-color: #f59e0b;
+     color: black; 
+    }
+table { width: 100%;
+     border-collapse: collapse; font-size: 0.85rem;
+      margin-top: 10px; 
+    }
+        th, td { border: 1px solid var(--parabordes);
+             padding: 6px;
+              text-align: center;
+             }
+        th { background-color: #f1f5f9; }
+
+        .resultadoscomoareayperimetro { display: flex; 
+            gap: 15px; 
+            margin-bottom: 15px; 
+        }
+        .cadaindividualderesultados { flex: 1;
+             background: #eff6ff;
+               padding: 12px;
+               text-align: center; 
+            }
+        .textodecajas { display: block;
+             font-size: 0.8rem; color: #1e40af;
+              font-weight: bold; 
+            }
+        .caja b { font-size: 1.5rem; color: var(--primary); }
+
+        canvas { width: 100%;
+             height: 200px;
+              background: white;
+            }
+        pre { background: #0f172a;
+             color: #f8fafc;font-size: 0.85rem;
+              overflow-x: auto; 
+            }
+        
+        .menmsaje {font-size: 0.85rem;
+             display: none;
+              margin-top: 8px; 
+            }
+        .mensajedeerror { background: #fee2e2;
+             color: #991b1b;display: block; 
+            }
+        .memsajecorrecto { background: #d1fae5;
+             color: #065f46;display: block; 
+            }
+
+
+    </style>
+
+<script>
+    /*definimos el arreglo de edificios para guardar cada edificio*/
+    var edificios = [];
+/*esto es para guardar el edificio, osea al presioner el boton de guardar se hara activar esta funcion que recibira el id de cada elemento*/
+    function guardaredificio() {
+           var xinicial =  parseFloat(document.getElementById('xinicial').value);
+           var xfinal =parseFloat(document.getElementById('xfinal').value);
+          var haltura =  parseFloat(document.getElementById('haltura').value);
+         var editar = parseInt(document.getElementById('editar').value);
+          var alerta = document.getElementById('alerta');
+/*este if es para verificar si lo que metiste dentro del input cumple*/
+        if (isNaN(xinicial)  || isNaN(xfinal) || isNaN(haltura)) {
+           alerta.className = "menmsaje mensajedeerror";
+          alerta.innerText = "Error, ingresa los numeros correctos";
+            return;
+        }
+        /*necesariamente el inicio debe ser menor a el final*/
+        if (xinicial >= xfinal) {
+   alerta.className = "menmsaje mensajedeerror";
+    alerta.innerText = "la posicion debe ser menor que la final";
+    return;
+}
+if (xinicial <= 0 ) {
+   alerta.className = "menmsaje mensajedeerror";
+    alerta.innerText = "la posicion inicial no puede ser negativa";
+    return;
+}
+/*lo mismo aplica para que la altura no sea 0*/
+        if (xinicial >= xfinal || haltura <= 0) {
+            alerta.className = "menmsaje mensajedeerror";
+            alerta.innerText = "la altura debe ser mayor que cero";
+            return;
+        }
+/*aqui si el editar es el valor de menos 1 que seria el caso de solo darle al boton agregar edifico, se metera esos valores dentro del let edificos*/
+       if (editar === -1) {
+            edificios.push({ xinicial, xfinal, haltura });
+             alerta.className = "menmsaje memsajecorrecto";
+            alerta.innerText = "El edificio se pudo agregar correctamente :)";
+            /*en caso le hayamos dado click al boton editar, se aplicaria una funcion que vermeos mas abajo*/
+        } else {
+            edificios[editar] = { xinicial, xfinal, haltura};
+             alerta.className = "menmsaje memsajecorrecto";
+            alerta.innerText = "El edificio se actualizo correctamente :)";
+               cancelaredicion();
+        }
+/* aqui como ya metimos los valores dentro de la funcion let ya se puede limpiar los lets de guardar edificio o de editar la funcion*/
+         limpiarloslets();
+        procesartodo();
+    }
+    /*esta es la funcion si le picamos a editar edificio*/
+
+    function editareledificio(indice) {
+        document.getElementById('xinicial').value =   edificios[indice].xinicial;
+         document.getElementById('xfinal').value = edificios[indice].xfinal;
+
+        document.getElementById('haltura').value =  edificios[indice].haltura;
+        document.getElementById('editar').value = indice;
+
+        
+           document.getElementById('titulodelformulario').innerText = "modificar el edificio numero " + (indice + 1);
+    document.getElementById('botonguardar').innerText = "guardar cambios";
+
+           document.getElementById('botoncancelar').style.display = "inline-block";
+    }
+/*y esto es si le picamos al boton de del elimiar edificio*/
+    function eliminareledificio(indice) {
+         edificios.splice(indice, 1);
+        procesartodo();
+    }
+/*aqui es cuando queremos cancelar la edicion, si capaz le picamos de casualidad*/
+    function cancelaredicion() {
+        document.getElementById('editar').value = "-1";
+document.getElementById('titulodelformulario').innerText = "Registrar el edificio";
+document.getElementById('botonguardar').innerText = "Agregar";
+ document.getElementById('botoncancelar').style.display = "none";
+    limpiarloslets();
+    }
+    
+/*pues para vaciar todo xd*/
+    function vaciartodo() {
+       edificios = [];
+        cancelaredicion();
+         procesartodo();
+
+        }
+    
+/*cargamos un ejemplo para ver su funcionalidad*/
+    function cargarejemplo() {
+        edificios = [
+             { xinicial: 1, xfinal: 5, haltura: 11 },
+             { xinicial: 2, xfinal: 7, haltura: 6 },
+             { xinicial: 3, xfinal: 9, haltura: 13 },
+              { xinicial: 12, xfinal: 16, haltura: 7 },
+              { xinicial: 14, xfinal:  25, haltura: 3 }
+        ];
+        procesartodo();
+    }
+
+    function limpiarloslets() {
+    document.getElementById('xinicial').value = '';
+     document.getElementById('xfinal').value = '';
+    document.getElementById('haltura').value = '';
+    }
+
+    function procesartodo() {
+        actualizarTabla();
+         var horizonte = calcularelhorizonte(edificios);
+         actualizarResultados(horizonte);
+        dibujarcanvasedificios();
+        dibujarcanvashorizonte(horizonte);
+    }
+
+    function actualizarTabla() {
+         var cuerpo =document.querySelector('#tablaedificios tbody')
+    if (edificios.length === 0) {
+               cuerpo.innerHTML = '<tr><td colspan="5">no hay ningun edificio agregado aun</td></tr>';
+            return;
+        }
+
+       var html = '';
+    for (var i = 0; i < edificios.length; i++) {
+        var edificio = edificios[i];
+        var num = i + 1;
+        
+          html += '<tr>';
+         html += '<td>' + num + '</td>';
+         html += '<td>' + edificio.xinicial + '</td>';
+          html += '<td>' + edificio.xfinal + '</td>';
+          html += '<td>' + edificio.haltura + '</td>';
+          html += '<td>';
+          html += '<button style="padding: 2px 6px; font-size:0.75rem;" onclick="editareledificio(' + i + ')">Edit</button> ';
+          html += '<button class="vaciarpeligro" style="padding: 2px 6px; font-size:0.75rem;" onclick="eliminareledificio(' + i + ')">Del</button>';
+          html += '</td>';
+          html += '</tr>';
+    }
+    cuerpo.innerHTML = html;
+    }
+
+  
+    function calcularelhorizonte(edificio) {
+    if (edificio.length  === 0) return [];
+
+         var maximo= 0;
+        for (var i = 0; i < edificios.length; i++) {
+    if (edificios[i].xfinal > maximo) {
+        maximo = edificios[i].xfinal;
+    }
+}
+  var alturas = new Array(maximo + 1).fill(0);
+
+       for (var i = 0; i < edificios.length; i++) {
+    var e = edificios[i];
+    for (var x = e.xinicial; x < e.xfinal; x++) {
+        if (e.haltura > alturas[x]) {
+            alturas[x] = e.haltura;
+        }
+    }
+}
+          var resultado = [];
+           var hactual = 0;
+            for ( var x = 0; x <= maximo; x++) {
+             var hposterior = alturas[x] || 0;
+         if (hposterior !== hactual) {
+                resultado.push([x, hposterior]);
+                hactual = hposterior;
+            }
+
+        }
+        return resultado;
+    }
+
+    function actualizarResultados(horizonte) {
+        
+     var textoprevio = document.getElementById('textosalida');
+         var areaelementos = document.getElementById('valorarea');
+         var perimetroselementos= document.getElementById('valorperimetro');
+
+        if (horizonte.length === 0) {
+         textoprevio.innerText = "[]";
+              areaelementos.innerText = "0";
+              perimetroselementos.innerText = "0";
+            return;
+        }
+
+      
+        var texto_armado = '[';
+    for (var i = 0; i < horizonte.length; i++) {
+        texto_armado += JSON.stringify(horizonte[i]);
+        if (i < horizonte.length - 1) {
+            texto_armado += ',\n ';
+        }
+    }
+    texto_armado += ']';
+    textoprevio.innerText = texto_armado;
+
+       
+         var area = 0;
+        for ( var i = 0; i < horizonte.length - 1; i++) {
+          var ancho = horizonte[i+1][0] - horizonte[i][0];
+             var alto = horizonte[i][1];
+            area += ancho * alto;
+        }
+
+      
+         var perimetro = 0;
+         var alturaanterior = 0;
+        for ( var i = 0; i < horizonte.length - 1; i++) {
+             var xactualposicion = horizonte[i][0];
+            var alturaactual = horizonte[i][1];
+             var xsiguienteposicion = horizonte[i+1][0];
+
+             var segmentoBase =  2*(xsiguienteposicion -  xactualposicion);
+             var cambiodealtura= Math.abs(alturaactual - alturaanterior);
+
+            perimetro += segmentoBase + cambiodealtura;
+            alturaanterior = alturaactual;
+        }
+        perimetro += alturaanterior; 
+
+        areaelementos.innerText = area;
+        perimetroselementos.innerText = perimetro;
+    }
+
+    function obtenerlaescala(contenedor) {
+         var maximox = 10, maximoh = 10;
+        for (var i = 0; i < edificios.length; i++) {
+    var e = edificios[i];
+    if (e.xfinal > maximox) {
+        maximox = e.xfinal;
+    }
+    if (e.haltura > maximoh) {
+        maximoh = e.haltura;
+    }
+}
+
+         var padding = 30;
+      var escalax= (contenedor.width - padding * 2) /  (maximox + 2);
+         var escalay = (contenedor.height - padding * 2) / (maximoh + 2);
+
+        return { padding, escalax, escalay, maximoh };
+    }
+
+    function dibujarejes(contexto, contenedor, p) {
+    contexto.strokeStyle  = "#cbd5e1";
+     contexto.beginPath();
+     contexto.moveTo(p, contenedor.height - p);
+     contexto.lineTo(contenedor.width -  p, contenedor.height - p);
+    contexto.moveTo(p, p);
+        contexto.lineTo(p, contenedor.height - p);
+        contexto.stroke();
+    }
+
+    function dibujarcanvasedificios() {
+     var contenedor = document.getElementById('cedificios');
+    contenedor.width = contenedor.parentElement.clientWidth;
+     var contexto = contenedor.getContext('2d');
+
+
+         contexto.clearRect(0, 0, contenedor.width, contenedor.height);
+
+         var { padding, escalax, escalay } = obtenerlaescala(contenedor);
+        dibujarejes(contexto, contenedor, padding);
+
+        for (var i = 0; i < edificios.length; i++) {
+    var e = edificios[i];
+    var xposicion = padding + e.xinicial * escalax;
+    var ancho = (e.xfinal - e.xinicial) * escalax;
+    var alturaa = e.haltura * escalay;
+    var yposicion = contenedor.height - padding - alturaa;
+
+    contexto.fillStyle = "rgba(37, 99, 235, 0.3)";
+    contexto.fillRect(xposicion, yposicion, ancho, alturaa);
+    contexto.strokeStyle = "#256eeb";
+    contexto.strokeRect(xposicion, yposicion, ancho, alturaa);
+}
+    }
+
+    function dibujarcanvashorizonte(horizonte) {
+           var contenedor = document.getElementById('corizonte');
+         contenedor.width = contenedor.parentElement.clientWidth;
+          var contexto = contenedor.getContext('2d');
+        contexto.clearRect(0, 0, contenedor.width, contenedor.height);
+
+      var { padding, escalax, escalay } = obtenerlaescala(contenedor);
+        dibujarejes(contexto, contenedor, padding);
+
+        if (horizonte.length === 0) return;
+
+         contexto.strokeStyle = "#ef4444";
+          contexto.lineWidth = 3;
+          contexto.beginPath();
+
+           var posicionxinicial = padding + horizonte[0][0] * escalax;
+           var posicionyinicial = contenedor.height - padding;
+         contexto.moveTo(posicionxinicial, posicionyinicial);
+
+        for ( var i = 0; i < horizonte.length - 1; i++) {
+     var x = padding + horizonte[i][0] * escalax;
+    var h = horizonte[i][1];
+    var y = contenedor.height - padding - (h * escalay);
+            
+            var xsiguiente = padding + horizonte[i+1][0] * escalax;
+
+        contexto.lineTo(x, y);
+       contexto.lineTo(xsiguiente, y);
+        
+        }
+
+         var xposicionfinal = padding + horizonte[horizonte.length - 1][0] * escalax;
+        contexto.lineTo(xposicionfinal, posicionyinicial);
+        contexto.stroke();
+    }
+
+   window.onresize = function() {
+    procesartodo();
+};
+</script>
+</body>
+</html>
